@@ -1,0 +1,508 @@
+<%- include('partials/header') %>
+
+<style>
+    .btn-excluir {
+        background: #dc3545;
+        color: white;
+        border: none;
+        padding: 5px 10px;
+        border-radius: 4px;
+        cursor: pointer;
+        margin-left: 5px;
+    }
+    .btn-excluir:hover { background: #c82333; }
+    
+    .btn-editar {
+        background: #ffc107;
+        color: #333;
+        border: none;
+        padding: 5px 10px;
+        border-radius: 4px;
+        cursor: pointer;
+        margin-left: 5px;
+    }
+    .btn-editar:hover { background: #e0a800; }
+    
+    .btn-ver {
+        background: #17a2b8;
+        color: white;
+        border: none;
+        padding: 5px 10px;
+        border-radius: 4px;
+        cursor: pointer;
+        margin-left: 5px;
+    }
+    .btn-ver:hover { background: #138496; }
+
+    .btn-perigo {
+        background: #8b0000;
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: bold;
+        margin-right: 15px;
+    }
+    .btn-perigo:hover { background: #ff0000; }
+    
+    .plano-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: bold;
+        margin-top: 3px;
+    }
+    .plano-semanal { background: #28a745; color: white; }
+    .plano-mensal { background: #0B2E4F; color: white; }
+    .plano-diario { background: #ffc107; color: #333; }
+
+    .form-row {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+}
+    .form-row > * { 
+  flex: 0 0 calc(50% - 8px); /* 50% menos metade do gap (15px / 2 ≈ 8px) */
+  box-sizing: border-box;
+}
+</style>
+
+<div class="admin-container">
+    <div class="admin-header">
+        <h1><i class="fas fa-tachometer-alt"></i> Painel Administrativo</h1>
+        <div class="header-actions">
+            <button class="btn btn-perigo" onclick="zerarBaseDados()">
+                <i class="fas fa-skull-crossbones"></i> Zerar Base de Dados
+            </button>
+            <button class="btn btn-primary" onclick="abrirModalCliente()">
+                <i class="fas fa-plus"></i> Novo Cliente
+            </button>
+        </div>
+    </div>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon" style="background: #0B2E4F;"><i class="fas fa-users"></i></div>
+            <div class="stat-info">
+                <h3><%= stats.totalClientes %></h3>
+                <p>Clientes Ativos</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background: #28a745;"><i class="fas fa-child"></i></div>
+            <div class="stat-info">
+                <h3><%= stats.totalCriancas %></h3>
+                <p>Crianças Registadas</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background: #ffc107;"><i class="fas fa-dollar-sign"></i></div>
+            <div class="stat-info">
+                <h3>R$ <%= stats.totalDebitos ? stats.totalDebitos.toFixed(2) : '0.00' %></h3>
+                <p>Débitos Pendentes</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background: #dc3545;"><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="stat-info">
+                <h3><%= stats.totalInadimplentes %></h3>
+                <p>Inadimplentes</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('clientes')">👨‍👩‍👧‍👦 Clientes</button>
+        <button class="tab-btn" onclick="showTab('debitos')">💰 Débitos</button>
+    </div>
+    
+    <div id="tab-clientes" class="tab-content active">
+        <div class="card">
+            <div class="card-header">
+                <h3>Lista de Clientes</h3>
+                <div class="filters">
+                    <input type="text" id="search-cliente" placeholder="Procurar cliente..." onkeyup="filtrarClientes()" style="padding: 8px; width: 250px; border: 1px solid #ddd; border-radius: 5px;">
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Responsável</th>
+                            <th>Telefone</th>
+                            <th>Crianças</th>
+                            <th>Plano</th>
+                            <th>Status</th>
+                            <th>Débitos</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="clientes-tbody">
+                        <% if (clientes && clientes.length > 0) { %>
+                            <% clientes.forEach(cliente => { %>
+                                <tr data-id="<%= cliente._id %>" data-nome="<%= (cliente.nome || cliente.nome_pai || '').toLowerCase() %>">
+                                    <td style="vertical-align: top;">
+                                        <strong><%= cliente.nome || cliente.nome_pai %></strong>
+                                        <% if (cliente.nome_mae) { %>
+                                            <br><small><i class="fas fa-female"></i> <%= cliente.nome_mae %></small>
+                                        <% } %>
+                                    </td>
+                                    <td style="vertical-align: top;"><%= cliente.telefone || cliente.telefone_pai %></td>
+                                    <td style="vertical-align: top;">
+                                        <% if (cliente.criancas && cliente.criancas.length > 0) { %>
+                                            <% cliente.criancas.forEach(crianca => { %>
+                                                <div class="crianca-item" style="margin-bottom: 8px; padding: 5px; background: #f8f9fa; border-radius: 5px;">
+                                                    <strong><%= crianca.nome %></strong>
+                                                    <span style="font-size: 11px; color: #666;">
+                                                        (<%= crianca.idade || '?' %> anos)
+                                                    </span>
+                                                </div>
+                                            <% }) %>
+                                        <% } else { %>
+                                            <span style="color: #999;">Sem dependentes</span>
+                                        <% } %>
+                                    </td>
+                                    
+                                    <td style="vertical-align: top;">
+                                        <% if (cliente.plano) { %>
+                                            <span class="plano-badge plano-<%= cliente.plano.toLowerCase() %>">
+                                                <%= cliente.plano %>
+                                            </span>
+                                        <% } else { %>
+                                            <span style="color: #999;">Sem plano</span>
+                                        <% } %>
+                                    <td style="vertical-align: top;">
+                                        <span class="badge <%= cliente.isInadimplente ? 'badge-danger' : 'badge-success' %>">
+                                            <%= cliente.isInadimplente ? 'Inadimplente' : 'Em dia' %>
+                                        </span>
+                                    </td>
+                                    <td class="valor-debito" style="vertical-align: top;">R$ <%= (cliente.totalDebitos || 0).toFixed(2) %></td>
+                                    <td class="actions" style="vertical-align: top;">
+                                        <button class="btn-editar" onclick="editarCliente('<%= cliente._id %>')" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn-excluir" onclick="excluirCliente('<%= cliente._id %>')" title="Excluir">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="6" class="text-center">Nenhum cliente registado no sistema.</td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div id="tab-debitos" class="tab-content">
+        <div class="card">
+            <div class="card-header">
+                <h3>Módulo de Débitos em Construção</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modal-cliente" class="modal-overlay" style="display: none;">
+    <div class="modal-content modal-large">
+        <div class="modal-header">
+            <h2 id="modal-title">Novo Cliente</h2>
+            <button class="modal-close" onclick="fecharModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="form-cliente">
+                <div class="form-section">
+                    <h3><i class="fas fa-user"></i> Responsável Principal</h3>
+                    <div class="form-row">
+                        <div class="form-group col-6">
+                            <label>Nome da Mãe *</label>
+                            <input type="text" id="nome_mae" required>
+                        </div>
+                        <div class="form-group col-6">
+                            <label>Telefone da Mãe *</label>
+                            <input type="text" id="telefone_mae" required>
+                        </div>
+                        <div class="form-group col-6">
+                            <label>Email da Mãe</label>
+                            <input type="email" id="email-mae">
+                        </div>
+                        <div class="form-group col-6">
+                            <label>Data de Nascimento da Mãe</label>
+                            <input type="date" id="data_nascimento_mae">
+                        </div>
+                        <div class="form-group col-6">
+                            <label>Nome do Pai</label>
+                            <input type="text" id="nome_pai">
+                        </div>
+                        <div class="form-group col-6">
+                            <label>Telefone do Pai</label>
+                            <input type="text" id="telefone_pai">
+                        </div>
+                        <div class="form-group col-6">
+                            <label>Email do Pai</label>
+                            <input type="email" id="email-pai">
+                        </div>
+                        <div class="form-group col-6">
+                            <label>Data de Nascimento do Pai</label>
+                            <input type="date" id="data_nascimento_pai">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3><i class="fas fa-info-circle"></i> Informações Adicionais</h3>
+                    <div class="form-row">
+                        <div class="form-group col-6">
+                            <label>CEP</label>
+                            <input type="text" id="cep"  placeholder="00000-000">
+                        </div>
+                        <div class="form-group col-6">
+                            <label>Endereço</label>
+                            <input type="text" id="endereco">
+                        </div>
+                        <div class="form-group col-6">
+                            <label>Número</label>
+                            <input type="text" id="numero">
+                        </div>
+                        <div class="form-group col-6">
+                            <label>Bairro / Cidade</label>
+                            <input type="text" id="bairro-cidade">
+                        </div>
+
+                        <div class="form-group col-6">
+                            <label>Plano</label>
+                            <select id="plano" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                                <option value="">Selecione um plano</option>
+                                <option value="Diário">Diário 40 <R1>R$ 40,00</R1></option>
+                                <option value="Semanal">Semanal 240 <R1>R$ 240,00</R1></option>
+                                <option value="Mensal">Mensal 1.000 <R1>R$ 1.000,00</R1></option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                                <label>Forma de Pagamento</label>
+                                <select id="forma-pagamento">
+                                    <option value="">Selecione uma forma de pagamento</option>
+                                    <option value="pix">PIX</option>
+                                    <option value="dinheiro">Dinheiro</option>
+                                    <option value="cartao">Cartão de Crédito</option>
+                                    <option value="debito">Cartão de Débito</option>
+                                    <option value="transferencia">Transferência</option>
+                                </select>
+                            </div>
+
+                                                <div class="form-row">
+                            <div class="form-group">
+                                <label>Data de Início *</label>
+                                <input type="date" id="data-inicio" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Data de Término</label>
+                                <input type="date" id="data-termino">
+                            </div>
+                        </div>  
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Status do Cliente</label>
+                                <select id="status-cliente">
+                                    <option value="ativo">Ativo</option>
+                                    <option value="inativo">Inativo</option>
+                                </select>
+                            </div>
+
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3><i class="fas fa-child"></i> Crianças</h3>
+                    <div id="criancas-container"></div>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="adicionarCrianca()">
+                        <i class="fas fa-plus"></i> Adicionar Criança
+                    </button>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Guardar Cliente</button>
+                    <button type="button" class="btn btn-secondary" onclick="fecharModal()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_BASE = '/api';
+    let editandoCliente = null;
+    
+    // Função para adicionar campos de criança no modal
+    function adicionarCrianca(dados = null) {
+        const container = document.getElementById('criancas-container');
+        const index = container.children.length;
+        
+        const html = `
+            <div class="crianca-item" style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 15px; border: 1px solid #e0e0e0;">
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label>Nome da Criança *</label>
+                        <input type="text" class="crianca-nome" value="${dados?.nome || ''}" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                    </div>
+                    <div class="form-group col-6">
+                        <label>Data Nascimento *</label>
+                        <input type="date" class="crianca-data" value="${dados?.data_nascimento ? new Date(dados.data_nascimento).toISOString().split('T')[0] : ''}" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                    </div>
+
+                    <div class="form-group col-6">
+                        <label>⚠️ Alergias *</label>
+                        <input type="text" class="crianca-alergia" value="${dados?.alergia  || ''}" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                    </div>
+
+                   <div class="form-group col-6">
+                        <label>📝 Observações *</label>
+                        <input type="text" class="crianca-observacoes" value="${dados?.observacoes || ''}" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                    </div>
+                    
+                </div>
+                <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.crianca-item').remove()" style="margin-top: 10px;">
+                    <i class="fas fa-trash"></i> Remover
+                </button>
+            </div>
+        `;
+        container.insertAdjacentHTML('beforeend', html);
+    }
+    
+    // ABRIR E FECHAR MODAL
+    function abrirModalCliente() {
+        editandoCliente = null;
+        document.getElementById('modal-title').textContent = 'Novo Cliente';
+        document.getElementById('form-cliente').reset();
+        document.getElementById('criancas-container').innerHTML = '';
+        document.getElementById('modal-cliente').style.display = 'flex';
+        adicionarCrianca();
+    }
+    
+    function fecharModal() {
+        document.getElementById('modal-cliente').style.display = 'none';
+        editandoCliente = null;
+    }
+
+    // ALTERNAR TABS
+    function showTab(tab) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        
+        if (tab === 'clientes') {
+            document.querySelector('.tab-btn:first-child').classList.add('active');
+            document.getElementById('tab-clientes').classList.add('active');
+        } else {
+            document.querySelector('.tab-btn:last-child').classList.add('active');
+            document.getElementById('tab-debitos').classList.add('active');
+        }
+    }
+
+    // FILTRO DE BUSCA
+    function filtrarClientes() {
+        const search = document.getElementById('search-cliente').value.toLowerCase();
+        const rows = document.querySelectorAll('#clientes-tbody tr');
+        rows.forEach(row => {
+            const nome = row.getAttribute('data-nome') || '';
+            row.style.display = nome.includes(search) ? '' : 'none';
+        });
+    }
+
+    // ✅ FUNÇÃO NOVA: ZERAR BASE DE DADOS
+    window.zerarBaseDados = async function() {
+        const confirmacao1 = confirm("⚠️ ATENÇÃO EXTREMA: Vai apagar TODOS os clientes, crianças e débitos do sistema. Esta ação não pode ser desfeita. Deseja continuar?");
+        
+        if (confirmacao1) {
+            const confirmacao2 = prompt("Para confirmar a eliminação de toda a base de dados, digite a palavra 'CONFIRMAR':");
+            
+            if (confirmacao2 === 'CONFIRMAR') {
+                try {
+                    const response = await fetch(`${API_BASE}/admin/limpar-tudo`, { method: 'DELETE' });
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        alert('✅ Base de dados limpa com sucesso!');
+                        location.reload();
+                    } else {
+                        alert('❌ Erro ao limpar a base de dados: ' + data.error);
+                    }
+                } catch (error) {
+                    alert('❌ Falha na ligação ao servidor.');
+                }
+            } else {
+                alert("Operação cancelada. Palavra de segurança incorreta.");
+            }
+        }
+    };
+
+    // EXCLUIR CLIENTE
+    window.excluirCliente = async function(id) {
+        if (confirm('⚠️ Tem a certeza que deseja eliminar este cliente e os seus dependentes?')) {
+            try {
+                const response = await fetch(`${API_BASE}/clientes/${id}`, { method: 'DELETE' });
+                const data = await response.json();
+                if (data.success) {
+                    alert('✅ Cliente eliminado com sucesso!');
+                    location.reload();
+                } else {
+                    alert('❌ Erro: ' + (data.error || ''));
+                }
+            } catch (error) {
+                alert('❌ Erro: ' + error.message);
+            }
+        }
+    };
+
+    // GUARDAR CLIENTE (POST)
+    document.getElementById('form-cliente')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const criancas = [];
+        document.querySelectorAll('.crianca-item').forEach(item => {
+            criancas.push({
+                nome: item.querySelector('.crianca-nome')?.value,
+                data_nascimento: item.querySelector('.crianca-data')?.value,
+            });
+        });
+
+        // Adaptado para o nosso novo formato de API
+        const cliente = {
+            nome: document.getElementById('nome_pai').value,
+            telefone_pai: document.getElementById('telefone_pai').value,
+            criancas: criancas.filter(c => c.nome && c.data_nascimento)
+        };
+
+        const url = editandoCliente ? `${API_BASE}/clientes/${editandoCliente}` : `${API_BASE}/clientes`;
+        const method = editandoCliente ? 'PUT' : 'POST';
+
+        try {
+            const response = await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(cliente)
+            });
+            const data = await response.json();
+            
+            if (data.success) {
+                alert('✅ Cliente registado com sucesso!');
+                fecharModal();
+                location.reload();
+            } else {
+                alert('❌ Erro: ' + (data.error || 'Tente novamente'));
+            }
+        } catch (error) {
+            alert('❌ Erro: ' + error.message);
+        }
+    });
+</script>
+
+<%- include('partials/footer') %>

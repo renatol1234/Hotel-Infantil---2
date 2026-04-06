@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- teste de calendario para agendamento-->    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js"></script>
+    <!-- teste de calendario para agendamento-->    
+    <title>Hotel Infantil Pedacinho do Céu</title>
+    <link rel="icon" href="./Fotos/logoICON.ico" type="image/x-icon">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="script.js"></script>
+    <!-- <script type="module" src="extra.js"></script> -->
+</head>
+<body>
+<header class="header">
+    <div class="header-left">
+        <button id="menu-toggle" class="menu-btn">☰</button>
+        <h1>Hotel Infantil Pedacinho do Céu</h1>
+    </div>
+
+    <div class="header-right">
+        <button class="login-button" id="login-button">Entrar</button>
+    </div>
+
+    <!-- Menu lateral oculto -->
+    <nav id="side-menu" class="side-menu hidden">
+        <button id="logout-button" class="menu-item">🚪 Sair</button>
+        <button id="cadastro-button" class="menu-item">📋 Cadastro de Clientes</button>
+    </nav>
+</header>
+
+    <div class="container">
+        <aside class="sidebar-left">
+            <div class="profile">
+                <img src="./Fotos/301574100_473434758123354_3225942101932288981_n.jpg" alt="Foto de Perfil">
+                <div class="container1" id="presentation-container"></div><br>
+            </div>
+            <h2>Jogos</h2>
+            <ul>
+                <li>
+                    <a href="./Jogos/pong.html" target="_blank"><img src="./Fotos/pong.webp" alt="Jogar" class="game-img" width="40%" height="40%"></a>
+                    <a href="./Jogos/cartas.html" target="_blank"><img src="./Fotos/cartas.png" alt="Jogar" class="game-img" width="40%" height="40%"></a>
+                    <a href="./Jogos/snake.html" target="_blank"><img src="./Fotos/snake.jpeg" alt="Jogar" class="game-img" width="40%" height="40%"></a>
+                    <a href="./Jogos/tetris.html" target="_blank"><img src="./Fotos/tetris.png" alt="Jogar" class="game-img" width="40%" height="40%"></a>
+                </li>
+                
+            </ul>
+        </aside>
+        <main class="feed">
+            <div id="post-area">
+                <textarea id="post-text" placeholder="Escreva sua postagem"></textarea><br><br>
+                <input type="file" id="post-images" multiple><br>
+                <button id="post-button">Postar</button>
+            </div>
+            <div id="posts" class="scroll-container">
+                <!-- Postagens serão carregadas aqui -->
+            </div>
+        </main>
+        <aside class="sidebar-right">
+            <div class="info">
+                <h2>Seguidores</h2>
+                <button id="google-login-button">Seguir com Google</button>  
+                <button id="facebook-login-button">Seguir com Facebook</button><br>
+                <div id="followers-container">
+                    <div id="followers">
+                        <!-- Perfis de seguidores serão carregados aqui -->
+                    </div>
+                </div><br><br>
+                <h2>Agende um Visita</h2>
+                <!--calendario para agendamento-->
+                <form id="contact-form">
+                    <input type="text" id="contact-name" placeholder="Seu Nome" required><br>
+                   <!-- <input type="text" id="contact-email" placeholder="Seu Email" required><br>-->
+                    <input type="text" id="contact-subject" placeholder="Assunto" required><br>
+                    <input type="text" id="contact-datetime" placeholder="Selecione Data e Hora" required><br>
+                    <textarea id="contact-message" placeholder="Sua Mensagem" required></textarea><br>
+                    <!--<button type="submit"> ENviar </button>-->
+                    <button type="submit" style="color: white; background-color: #007BFF; border: none; padding: 10px 20px; border-radius: 5px;">  Enviar </button>
+
+                    <br><br>                            
+                </form>
+                <!--calendario para agendamento-->
+               
+                <br><br>
+
+                <h2>Ouça histórias infantis </h2>
+                <iframe src="https://tunein.com/embed/player/s162382/" 
+                    style="width:100%; height:100px;" scrolling="no" frameborder="no" autoplay=true>
+
+
+
+                </iframe>
+            </div>
+        </aside>
+    </div>
+    <footer>
+        <h3>Comentários</h3>
+        <div id="comments-list"></div>
+        <form id="comment-form">
+            <input type="text" id="comment-user" placeholder="Seu Nome" required><br>
+            <textarea id="comment-text" placeholder="Seu Comentário" required></textarea><br><br>
+            <button type="submit">Enviar Comentário</button>
+        </form>
+        <br><br><p1>Desenvolvido por <strong>&copy; 2024 @renatol123</strong></p1>
+    </footer>
+
+
+
+
+
+</body>
+</html>
